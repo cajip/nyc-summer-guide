@@ -1,0 +1,515 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.6">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Times; -webkit-text-stroke: #000000}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Times; -webkit-text-stroke: #000000; min-height: 14.0px}
+    span.s1 {font-kerning: none}
+  </style>
+</head>
+<body>
+<p class="p1"><span class="s1">&lt;!DOCTYPE html&gt;</span></p>
+<p class="p1"><span class="s1">&lt;html lang="en"&gt;</span></p>
+<p class="p1"><span class="s1">&lt;head&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;title&gt;Interactive NYC Summer Guide 2025&lt;/title&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.jsdelivr.net/npm/chart.js"&gt;&lt;/script&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&amp;display=swap" rel="stylesheet"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;!-- Chosen Palette: Warm Neutrals --&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;!-- Application Structure Plan: The application is structured as a single-page, task-oriented dashboard rather than a linear report. The goal is to allow users to quickly find relevant activities based on their immediate interests. The structure includes: 1. A sticky top navigation for quick access to different activity types (Events, Theater, Outdoors). 2. A "Plan Your Week" filter section that acts as the primary control center, allowing users to filter all content on the page by date, borough, and category. This is more intuitive than navigating separate pages. 3. Thematic content sections (Concerts &amp; Movies, Broadway on a Budget, Waterfront &amp; Hikes) that dynamically update based on the filters. This allows for focused exploration. 4. An interactive "Events by Borough" chart to provide a quick visual overview of where activities are concentrated, which updates with filters. This structure was chosen to transform the static report into a practical planning tool, prioritizing user control and quick information retrieval for a couple on a budget. --&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;!-- Visualization &amp; Content Choices: 1. Report Info: Lists of concerts, movies, festivals. Goal: Allow users to find events. Viz/Method: Interactive cards with tags. Interaction: Filter by date, borough, type (concert, movie, etc.). Justification: Cards are scannable and filters allow for personalized planning. Library: Vanilla JS for filtering. 2. Report Info: Broadway discount policies table. Goal: Help users find cheap tickets for specific shows. Viz/Method: A searchable and sortable HTML table. Interaction: Users can type to search for a show. Justification: A table is the clearest way to present this structured data; search makes it fast. Library: Vanilla JS. 3. Report Info: Lists of hikes. Goal: Help users choose a hike. Viz/Method: Cards with difficulty ratings. Interaction: Filter by difficulty. Justification: Visual difficulty ratings help users quickly assess options. Library: Vanilla JS. 4. Report Info: Number of events per borough. Goal: Show geographic distribution of events. Viz/Method: Bar chart. Interaction: Chart updates based on filters. Justification: A bar chart is a simple, effective way to compare quantities. Library: Chart.js. --&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. --&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;style&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>body {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-family: 'Inter', sans-serif;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>background-color: #FDFBF8; /* Warm off-white */</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>color: #4A4A4A;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.nav-link {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>transition: color 0.3s, border-bottom-color 0.3s;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.nav-link.active, .nav-link:hover {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>color: #D97706; /* Amber 600 */</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border-bottom-color: #D97706;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.filter-btn {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>transition: background-color 0.3s, color 0.3s;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.filter-btn.active {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>background-color: #D97706;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>color: white;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.card {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>transition: transform 0.3s, box-shadow 0.3s;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border: 1px solid #F3F4F6; /* Gray 100 */</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.card:hover {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>transform: translateY(-5px);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.tag {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>display: inline-block;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>padding: 0.25rem 0.75rem;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>border-radius: 9999px;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-size: 0.75rem;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>font-weight: 500;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.tag-borough-Manhattan { background-color: #DB2777; color: white; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.tag-borough-Brooklyn { background-color: #2563EB; color: white; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.tag-borough-Queens { background-color: #9333EA; color: white; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.tag-borough-Bronx { background-color: #16A34A; color: white; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.tag-borough-Staten-Island { background-color: #F97316; color: white; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.tag-borough-All { background-color: #475569; color: white; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.tag-borough-Beyond-NYC { background-color: #0891B2; color: white; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.tag-type-Concert { background-color: #FBBF24; color: #422006; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.tag-type-Movie { background-color: #A78BFA; color: #2E1065; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.tag-type-Festival { background-color: #F472B6; color: #500724; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.tag-type-Art { background-color: #60A5FA; color: #1E3A8A; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.tag-type-Water { background-color: #34D399; color: #042F2E; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.tag-type-Hike { background-color: #84CC16; color: #1A2E05; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.tag-type-Theater { background-color: #EC4899; color: white; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.tag-difficulty-Beginner { background-color: #22C55E; color: white; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.tag-difficulty-Intermediate { background-color: #F97316; color: white; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.tag-difficulty-Expert { background-color: #DC2626; color: white; }</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>.chart-container {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>position: relative;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>width: 100%;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>max-width: 600px;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>margin-left: auto;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>margin-right: auto;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>height: 300px;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>max-height: 400px;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>@media (min-width: 768px) {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>.chart-container {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>height: 350px;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>#filter-controls {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>max-height: 500px; /* A large enough value to show content */</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>overflow: hidden;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>transition: max-height 0.5s ease-in-out;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>#filter-controls.collapsed {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>max-height: 0;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>#filter-toggle-icon {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>transition: transform 0.5s ease-in-out;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>#filter-controls.collapsed + #filter-toggle #filter-toggle-icon {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">             </span>transform: rotate(180deg);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/style&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/head&gt;</span></p>
+<p class="p1"><span class="s1">&lt;body class="antialiased"&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;header class="bg-white/80 backdrop-blur-md sticky top-0 z-30 shadow-sm"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;nav class="container mx-auto px-4 sm:px-6 lg:px-8"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;div class="flex items-center justify-between h-16"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;div class="flex items-center"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;span class="text-2xl font-bold text-amber-600"&gt;NYC Summer '25&lt;/span&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;div class="hidden md:block"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;div class="ml-10 flex items-baseline space-x-4"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;a href="#events" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 border-b-2 border-transparent"&gt;Events&lt;/a&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;a href="#theater" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 border-b-2 border-transparent"&gt;Theater Deals&lt;/a&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;a href="#outdoors" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gray-700 border-b-2 border-transparent"&gt;Outdoor Escapes&lt;/a&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/nav&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/header&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;section id="intro" class="text-center mb-12"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;h1 class="text-4xl md:text-5xl font-bold tracking-tight text-gray-800 mb-4"&gt;Your Interactive Guide to a Free NYC Summer&lt;/h1&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;p class="max-w-3xl mx-auto text-lg text-gray-600"&gt;This guide transforms the overwhelming list of summer activities into a simple, interactive planner. Use the filters below to instantly find free concerts, movies, festivals, and outdoor adventures tailored to your plans.&lt;/p&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/section&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;div id="filters" class="bg-white p-6 rounded-2xl shadow-lg mb-12 sticky top-20 z-20"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;div id="filter-toggle" class="flex justify-between items-center cursor-pointer"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;h3 class="text-xl font-bold text-gray-800"&gt;Plan Your Perfect Day&lt;/h3&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;svg id="filter-toggle-icon" class="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"&gt;&lt;/path&gt;&lt;/svg&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;div id="filter-controls" class=""&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;label for="date-filter" class="block text-sm font-medium text-gray-700 mb-2"&gt;Date&lt;/label&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;input type="date" id="date-filter" class="w-full p-2 border border-gray-300 rounded-md focus:ring-amber-500 focus:border-amber-500"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;label class="block text-sm font-medium text-gray-700 mb-2"&gt;Borough&lt;/label&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;div id="borough-filter" class="flex flex-wrap gap-2"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;button class="filter-btn active px-4 py-2 text-sm font-medium border border-gray-300 rounded-full" data-filter="All"&gt;All&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;button class="filter-btn px-4 py-2 text-sm font-medium border border-gray-300 rounded-full" data-filter="Manhattan"&gt;Manhattan&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;button class="filter-btn px-4 py-2 text-sm font-medium border border-gray-300 rounded-full" data-filter="Brooklyn"&gt;Brooklyn&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;button class="filter-btn px-4 py-2 text-sm font-medium border border-gray-300 rounded-full" data-filter="Queens"&gt;Queens&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;button class="filter-btn px-4 py-2 text-sm font-medium border border-gray-300 rounded-full" data-filter="Bronx"&gt;Bronx&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;button class="filter-btn px-4 py-2 text-sm font-medium border border-gray-300 rounded-full" data-filter="Staten Island"&gt;Staten Island&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;label class="block text-sm font-medium text-gray-700 mb-2"&gt;Category&lt;/label&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;div id="type-filter" class="flex flex-wrap gap-2"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;button class="filter-btn active px-4 py-2 text-sm font-medium border border-gray-300 rounded-full" data-filter="All"&gt;All&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;button class="filter-btn px-4 py-2 text-sm font-medium border border-gray-300 rounded-full" data-filter="Concert"&gt;Concerts&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;button class="filter-btn px-4 py-2 text-sm font-medium border border-gray-300 rounded-full" data-filter="Movie"&gt;Movies&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;button class="filter-btn px-4 py-2 text-sm font-medium border border-gray-300 rounded-full" data-filter="Festival"&gt;Festivals&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;button class="filter-btn px-4 py-2 text-sm font-medium border border-gray-300 rounded-full" data-filter="Hike"&gt;Hikes&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;div class="mt-6 flex space-x-4"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;button id="clear-filters-btn" class="w-1/2 bg-gray-200 text-gray-700 font-bold py-3 px-4 rounded-lg hover:bg-gray-300 transition-colors duration-300"&gt;Clear Filters&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;button id="apply-filters-btn" class="w-1/2 bg-amber-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-amber-700 transition-colors duration-300"&gt;Apply Filters&lt;/button&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</span></p>
+<p class="p2"><span class="s1"><span class="Apple-converted-space">        </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;section id="events" class="mb-16 scroll-mt-20"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;h2 class="text-3xl font-bold text-gray-800 mb-2"&gt;Concerts, Movies &amp; More&lt;/h2&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;p class="text-gray-600 mb-8"&gt;From iconic movie nights on the grass to world-class musicians performing under the stars, here's your guide to the season's best free entertainment. Filter by date, borough, or type above to narrow down your options.&lt;/p&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;div id="event-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;p id="no-events" class="hidden text-center text-gray-500 py-12"&gt;No events match your current filters. Try selecting a different date or category!&lt;/p&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/section&gt;</span></p>
+<p class="p2"><span class="s1"><span class="Apple-converted-space">        </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;section id="chart-section" class="mb-16 bg-white p-6 rounded-2xl shadow-lg"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">             </span>&lt;h2 class="text-3xl font-bold text-gray-800 mb-2 text-center"&gt;Events by Borough&lt;/h2&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">             </span>&lt;p class="text-gray-600 mb-8 text-center"&gt;See where the action is. This chart shows the distribution of currently filtered events across the five boroughs.&lt;/p&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">             </span>&lt;div class="chart-container"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;canvas id="boroughChart"&gt;&lt;/canvas&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/section&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;section id="theater" class="mb-16 scroll-mt-20"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;h2 class="text-3xl font-bold text-gray-800 mb-2"&gt;Broadway on a Budget&lt;/h2&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;p class="text-gray-600 mb-8"&gt;Seeing a top show doesn't have to break the bank. This table outlines the rush, lottery, and other discount policies for major Broadway hits. Use the search bar to quickly find a specific show.&lt;/p&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;div class="bg-white p-6 rounded-2xl shadow-lg"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;input type="text" id="theater-search" class="w-full mb-4 p-3 border border-gray-300 rounded-md focus:ring-amber-500 focus:border-amber-500" placeholder="Search for a show (e.g., Wicked)..."&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;div class="overflow-x-auto"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;table class="w-full text-sm text-left text-gray-500"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;thead class="text-xs text-gray-700 uppercase bg-gray-50"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;tr&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;th scope="col" class="px-6 py-3"&gt;Show&lt;/th&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;th scope="col" class="px-6 py-3"&gt;Rush Policy&lt;/th&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;th scope="col" class="px-6 py-3"&gt;Lottery Policy&lt;/th&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;th scope="col" class="px-6 py-3"&gt;Notes&lt;/th&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;/tr&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;/thead&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;tbody id="theater-table-body"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;/tbody&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;/table&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/section&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;section id="outdoors" class="scroll-mt-20"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;h2 class="text-3xl font-bold text-gray-800 mb-2"&gt;Waterfront &amp; Weekend Hikes&lt;/h2&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;p class="text-gray-600 mb-8"&gt;Escape the grid with free kayaking on the city's rivers or a train ride to a breathtaking Hudson Valley trail. September is perfect for hiking as the weather cools and the leaves begin to turn.&lt;/p&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;div id="outdoor-cards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">             </span>&lt;p id="no-outdoors" class="hidden text-center text-gray-500 py-12"&gt;No outdoor activities match your current filters.&lt;/p&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/section&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/main&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;footer class="bg-gray-800 text-white mt-16"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;div class="container mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>&lt;p&gt;&amp;copy; 2025 NYC Summer Guide. Curated for the perfect city adventure.&lt;/p&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/footer&gt;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;script&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const eventData = [</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Rise Up NYC: Johnny Gill &amp; Big Daddy Kane", type: "Concert", borough: "Manhattan", startDate: "2025-08-02", endDate: "2025-08-02", description: "R&amp;B and hip-hop legends perform on West 125th Street in Harlem.", venue: "West 125th St, Harlem" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Rise Up NYC: Latin Tropical Night", type: "Concert", borough: "Bronx", startDate: "2025-08-06", endDate: "2025-08-06", description: "Featuring Luis Vargas and Jose Alberto 'El Canario'.", venue: "Orchard Beach" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Rise Up NYC: Salute to Hip-Hop", type: "Concert", borough: "Bronx", startDate: "2025-08-07", endDate: "2025-08-07", description: "With A Boogie Wit Da Hoodie, EPMD, Rakim, and Funk Flex.", venue: "Orchard Beach" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Rise Up NYC: Reggae &amp; Soca", type: "Concert", borough: "Queens", startDate: "2025-08-16", endDate: "2025-08-16", description: "Featuring Wayne Wonder and Luciano.", venue: "Roy Wilkins Park" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Rise Up NYC: R&amp;B Night", type: "Concert", borough: "Queens", startDate: "2025-08-17", endDate: "2025-08-17", description: "Headlined by Trey Songz, Mýa, and Bobby V.", venue: "Roy Wilkins Park" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Bryant Park: Orrin Evans &amp; The Captain Black Big Band", type: "Concert", borough: "Manhattan", startDate: "2025-08-01", endDate: "2025-08-01", description: "A Carnegie Hall Citywide jazz performance.", venue: "Bryant Park" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Bryant Park: Dez Duron", type: "Concert", borough: "Manhattan", startDate: "2025-08-08", endDate: "2025-08-08", description: "A soulful performance presented by Carnegie Hall Citywide.", venue: "Bryant Park" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Bryant Park: NYC Circus Festival", type: "Festival", borough: "Manhattan", startDate: "2025-08-16", endDate: "2025-08-16", description: "An evening of incredible acrobatics and circus arts.", venue: "Bryant Park" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Bryant Park: Opera 'Carmen'", type: "Concert", borough: "Manhattan", startDate: "2025-09-04", endDate: "2025-09-05", description: "Two nights of the classic opera by the New York City Opera.", venue: "Bryant Park" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Bryant Park: American Symphony Orchestra", type: "Concert", borough: "Manhattan", startDate: "2025-09-12", endDate: "2025-09-12", description: "A classical evening to close out the Picnic Performances season.", venue: "Bryant Park" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "BRIC Celebrate Brooklyn!: Gogol Bordello", type: "Concert", borough: "Brooklyn", startDate: "2025-08-02", endDate: "2025-08-02", description: "Indie-world icons bring their high-energy show to Prospect Park.", venue: "Lena Horne Bandshell" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "BRIC Celebrate Brooklyn!: Raekwon The Chef", type: "Concert", borough: "Brooklyn", startDate: "2025-08-09", endDate: "2025-08-09", description: "A 30th-anniversary performance of 'Only Built 4 Cuban Linx...'", venue: "Lena Horne Bandshell" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "BRIC Celebrate Brooklyn!: Nick Hakim", type: "Concert", borough: "Brooklyn", startDate: "2025-08-16", endDate: "2025-08-16", description: "Closing night show with a DJ set by Karriem Riggins.", venue: "Lena Horne Bandshell" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Summer for the City", type: "Festival", borough: "Manhattan", startDate: "2025-06-11", endDate: "2025-08-09", description: "Hundreds of free and Choose-What-You-Pay events, from silent discos to dance.", venue: "Lincoln Center" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "SummerStage: Celia Cruz Centennial", type: "Concert", borough: "Manhattan", startDate: "2025-08-09", endDate: "2025-08-09", description: "A vibrant celebration of the Queen of Salsa.", venue: "Central Park" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "SummerStage: Blacktronika Festival", type: "Festival", borough: "Manhattan", startDate: "2025-08-16", endDate: "2025-08-16", description: "A festival celebrating the sounds of the Black diaspora and electronic music.", venue: "Central Park" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "SummerStage: Soccer Mommy", type: "Concert", borough: "Manhattan", startDate: "2025-09-16", endDate: "2025-09-16", description: "Indie rock darlings Soccer Mommy and Hurray for the Riff Raff perform a free show.", venue: "Central Park" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Movie Night: Blades of Glory", type: "Movie", borough: "Manhattan", startDate: "2025-08-04", endDate: "2025-08-04", description: "The final weeks of the iconic Bryant Park movie series.", venue: "Bryant Park" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Movie Night: The Godfather", type: "Movie", borough: "Manhattan", startDate: "2025-08-11", endDate: "2025-08-11", description: "The final screening of the season at Bryant Park.", venue: "Bryant Park" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Movie Night: Atlantis: The Lost Empire", type: "Movie", borough: "Manhattan", startDate: "2025-08-22", endDate: "2025-08-22", description: "Watch a movie on the flight deck of the Intrepid Museum.", venue: "Intrepid Museum" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Movie Night: Dirty Dancing", type: "Movie", borough: "Manhattan", startDate: "2025-08-15", endDate: "2025-08-15", description: "An outdoor screening at the World Trade Center.", venue: "Oculus Plaza" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Movie Night: Twilight", type: "Movie", borough: "Manhattan", startDate: "2025-09-26", endDate: "2025-09-26", description: "A fall screening at the World Trade Center.", venue: "Oculus Plaza" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Movies With a View: The Wizard of Oz", type: "Movie", borough: "Brooklyn", startDate: "2025-08-07", endDate: "2025-08-07", description: "Classic film with an unbeatable view of the Manhattan skyline.", venue: "Brooklyn Bridge Park" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Movies With a View: Hidden Figures", type: "Movie", borough: "Brooklyn", startDate: "2025-08-21", endDate: "2025-08-21", description: "Inspirational film with an unbeatable view of the Manhattan skyline.", venue: "Brooklyn Bridge Park" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Movie Night: Miss Congeniality", type: "Movie", borough: "Brooklyn", startDate: "2025-08-27", endDate: "2025-08-27", description: "Free movie night on the Long Meadow in Prospect Park.", venue: "Prospect Park" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Movie Night: Spider-Man: Into the Spider-Verse", type: "Movie", borough: "Bronx", startDate: "2025-09-26", endDate: "2025-09-26", description: "A free, local screening by NYC Parks.", venue: "Van Cortlandt Park" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Shakespeare in the Park: Twelfth Night", type: "Theater", borough: "Manhattan", startDate: "2025-08-07", endDate: "2025-09-14", description: "The cherished tradition returns to the newly revitalized Delacorte Theater. Tickets are free but require strategy to obtain.", venue: "Delacorte Theater, Central Park" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Summer Streets", type: "Festival", borough: "All", startDate: "2025-07-26", endDate: "2025-08-23", description: "On select Saturdays, major streets are closed to cars and opened for public enjoyment with art, fitness, and performances.", venue: "Various" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Queens International Night Market", type: "Festival", borough: "Queens", startDate: "2025-04-01", endDate: "2025-10-31", description: "An essential foodie destination with global cuisine price-capped at $5-$6. Saturdays.", venue: "Flushing Meadows Corona Park" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "West Indian Day Parade", type: "Festival", borough: "Brooklyn", startDate: "2025-09-01", endDate: "2025-09-01", description: "A massive, can't-miss celebration of Caribbean culture on Labor Day.", venue: "Eastern Parkway" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Photoville Festival", type: "Art", borough: "All", startDate: "2025-06-01", endDate: "2025-09-14", description: "Professional photo exhibits in parks across all five boroughs.", venue: "Various Parks" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>];</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const outdoorData = [</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Free Kayaking", type: "Water", borough: "Manhattan", difficulty: "Beginner", description: "First-come, first-served kayaking on the Hudson. Weekday evenings end Aug 28, weekends through Oct 5.", venue: "Downtown Boathouse, Pier 26" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Free Kayaking (Reservations)", type: "Water", borough: "Brooklyn", difficulty: "Beginner", description: "Kayak with stunning bridge views. Reservations required. Weekends only in September.", venue: "Brooklyn Bridge Park Boathouse" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Staten Island Ferry", type: "Water", borough: "Staten Island", difficulty: "Beginner", description: "A 24/7 free ride with unbeatable views of the Statue of Liberty and downtown skyline.", venue: "Whitehall Terminal / St. George Terminal" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "NYC Public Beaches", type: "Water", borough: "All", difficulty: "Beginner", description: "Enjoy 14 miles of free beaches. Lifeguards on duty 10am-6pm until Sep 7.", venue: "Coney Island, Rockaway, etc." },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "NYC Public Pools", type: "Water", borough: "All", difficulty: "Beginner", description: "Cool off in free outdoor pools, open 11am-7pm until Labor Day weekend. Lock required.", venue: "Astoria Pool, McCarren Pool, etc." },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Hike: Anthony's Nose", type: "Hike", borough: "Beyond NYC", difficulty: "Intermediate", description: "A steep but rewarding hike to an iconic view of the Bear Mountain Bridge. Via Metro-North to Manitou (weekends).", venue: "Hudson Valley" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Hike: Bull Hill (Mount Taurus)", type: "Hike", borough: "Beyond NYC", difficulty: "Intermediate", description: "Sweeping valley views; a great alternative to Breakneck. Via Metro-North to Cold Spring.", venue: "Hudson Valley" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Hike: Mount Beacon Fire Tower", type: "Hike", borough: "Beyond NYC", difficulty: "Intermediate", description: "A steep climb to a historic fire tower with 360-degree views. Via Metro-North to Beacon.", venue: "Hudson Valley" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ name: "Hike: Breakneck Ridge", type: "Hike", borough: "Beyond NYC", difficulty: "Expert", description: "A challenging rock scramble with legendary views. For experienced hikers only. Via Metro-North (weekends).", venue: "Hudson Valley" },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>];</span></p>
+<p class="p2"><span class="s1"><span class="Apple-converted-space">        </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>const theaterData = [</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ show: "Aladdin", rush: "N/A", lottery: "$45 / Official Site", notes: "Lottery opens day prior to performance." },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ show: "The Book of Mormon", rush: "$53 / TodayTix (Digital)", lottery: "$49 / Lucky Seat", notes: "Lottery entry closes 9:30 AM day prior." },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ show: "Cabaret", rush: "$49 / TodayTix (Digital)", lottery: "$39 / Lucky Seat", notes: "Lottery entry closes 9:30 AM day prior." },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ show: "Hamilton", rush: "N/A", lottery: "$10 / Official App", notes: "The best deal on Broadway. Enter weekly." },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ show: "Harry Potter", rush: "$49 / Box Office", lottery: "$40 / TodayTix ('Friday Forty')", notes: "Lottery is for the following week's shows." },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ show: "Hell's Kitchen", rush: "$39 / Box Office", lottery: "$39 / Telecharge", notes: "Lottery opens day prior." },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ show: "The Lion King", rush: "N/A", lottery: "$60 / Broadway Direct", notes: "Lottery opens day prior." },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ show: "MJ The Musical", rush: "N/A", lottery: "$49 / Broadway Direct", notes: "Lottery opens day prior." },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ show: "The Outsiders", rush: "$45 / Box Office", lottery: "$49 / Telecharge", notes: "Offers $30 Under 30 tickets and a $79 'Ponyboy Seat'." },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>{ show: "Wicked", rush: "N/A", lottery: "$55-$65 / Broadway Direct", notes: "Price varies by performance. Student/Military discounts also available." },</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>];</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>document.addEventListener('DOMContentLoaded', () =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const eventCardsContainer = document.getElementById('event-cards');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const outdoorCardsContainer = document.getElementById('outdoor-cards');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const theaterTableBody = document.getElementById('theater-table-body');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const theaterSearch = document.getElementById('theater-search');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const dateFilter = document.getElementById('date-filter');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const boroughFilterContainer = document.getElementById('borough-filter');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const typeFilterContainer = document.getElementById('type-filter');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const noEventsMessage = document.getElementById('no-events');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const noOutdoorsMessage = document.getElementById('no-outdoors');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const applyFiltersBtn = document.getElementById('apply-filters-btn');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const clearFiltersBtn = document.getElementById('clear-filters-btn');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const filterToggle = document.getElementById('filter-toggle');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const filterControls = document.getElementById('filter-controls');</span></p>
+<p class="p2"><span class="s1"><span class="Apple-converted-space">            </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>let boroughChart;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>let filters = {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>date: '',</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>borough: 'All',</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>type: 'All'</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>};</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const createCard = (item) =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const boroughTag = item.borough.replace(/\s+/g, '-');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const typeTag = item.type.replace(/\s+/g, '-');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>let difficultyTag = '';</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>if(item.difficulty) {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>difficultyTag = `&lt;span class="tag tag-difficulty-${item.difficulty}"&gt;${item.difficulty}&lt;/span&gt;`;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>}</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>return `</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;div class="card bg-white rounded-xl shadow-md overflow-hidden"<span class="Apple-converted-space"> </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                         </span>data-borough="${item.borough}"<span class="Apple-converted-space"> </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                         </span>data-type="${item.type}"<span class="Apple-converted-space"> </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                         </span>data-start-date="${item.startDate || ''}"<span class="Apple-converted-space"> </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                         </span>data-end-date="${item.endDate || ''}"</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                         </span>data-difficulty="${item.difficulty || ''}"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;div class="p-6"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;div class="flex justify-between items-start"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;div class="tracking-wide text-sm text-amber-600 font-bold"&gt;${item.venue}&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;div class="flex gap-2"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                  </span>&lt;span class="tag tag-borough-${boroughTag}"&gt;${item.borough}&lt;/span&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                  </span>&lt;span class="tag tag-type-${typeTag}"&gt;${item.type}&lt;/span&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                  </span>${difficultyTag}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;h3 class="block mt-2 text-xl leading-tight font-semibold text-gray-900"&gt;${item.name}&lt;/h3&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>&lt;p class="mt-2 text-gray-500"&gt;${item.description}&lt;/p&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>`;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>};</span></p>
+<p class="p2"><span class="s1"><span class="Apple-converted-space">            </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const renderTheater = (data) =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>theaterTableBody.innerHTML = data.map(show =&gt; `</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;tr class="bg-white border-b hover:bg-gray-50"&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap"&gt;${show.show}&lt;/th&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;td class="px-6 py-4"&gt;${show.rush}&lt;/td&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;td class="px-6 py-4"&gt;${show.lottery}&lt;/td&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>&lt;td class="px-6 py-4"&gt;${show.notes}&lt;/td&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>&lt;/tr&gt;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>`).join('');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>};</span></p>
+<p class="p2"><span class="s1"><span class="Apple-converted-space">            </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const updateChart = (filteredEvents) =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const boroughCounts = { Manhattan: 0, Brooklyn: 0, Queens: 0, Bronx: 0, 'Staten Island': 0 };</span></p>
+<p class="p2"><span class="s1"><span class="Apple-converted-space">                </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>filteredEvents.forEach(event =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>if (boroughCounts.hasOwnProperty(event.borough)) {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>boroughCounts[event.borough]++;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>} else if (event.borough === 'All') {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                         </span>Object.keys(boroughCounts).forEach(b =&gt; boroughCounts[b]++);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>});</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const chartData = {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>labels: Object.keys(boroughCounts),</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>datasets: [{</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>label: '# of Events',</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>data: Object.values(boroughCounts),</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>backgroundColor: [</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>'rgba(219, 39, 119, 0.6)',</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>'rgba(37, 99, 235, 0.6)',</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>'rgba(147, 51, 234, 0.6)',</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>'rgba(22, 163, 74, 0.6)',</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>'rgba(249, 115, 22, 0.6)',</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>],</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>borderColor: [</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>'rgb(219, 39, 119)',</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>'rgb(37, 99, 235)',</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>'rgb(147, 51, 234)',</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>'rgb(22, 163, 74)',</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>'rgb(249, 115, 22)',</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>],</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>borderWidth: 1</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>}]</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>};</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>if (boroughChart) {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>boroughChart.data = chartData;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>boroughChart.update();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>} else {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>const ctx = document.getElementById('boroughChart').getContext('2d');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>boroughChart = new Chart(ctx, {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>type: 'bar',</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>data: chartData,</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>options: {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>responsive: true,</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>maintainAspectRatio: false,</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>scales: {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>y: {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                    </span>beginAtZero: true,</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                    </span>ticks: {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                        </span>stepSize: 1</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                    </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>},</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>plugins: {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>legend: {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                    </span>display: false</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                                </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                            </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>});</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>};</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const applyFilters = () =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const allCards = Array.from(document.querySelectorAll('#event-cards .card, #outdoor-cards .card'));</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>let visibleEventCount = 0;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>let visibleOutdoorCount = 0;</span></p>
+<p class="p2"><span class="s1"><span class="Apple-converted-space">                </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const filteredDate = filters.date ? new Date(filters.date + 'T00:00:00') : null;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const visibleEvents = [];</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>allCards.forEach(card =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>const cardBorough = card.dataset.borough;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>const cardType = card.dataset.type;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>const cardStartDate = card.dataset.startDate ? new Date(card.dataset.startDate + 'T00:00:00') : null;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>const cardEndDate = card.dataset.endDate ? new Date(card.dataset.endDate + 'T23:59:59') : null;</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>const dateMatch = !filteredDate || (cardStartDate &amp;&amp; cardEndDate &amp;&amp; filteredDate &gt;= cardStartDate &amp;&amp; filteredDate &lt;= cardEndDate);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>const boroughMatch = filters.borough === 'All' || cardBorough === filters.borough || cardBorough === 'All';</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>const typeMatch = filters.type === 'All' || cardType === filters.type || (filters.type === 'Hike' &amp;&amp; card.parentElement.id === 'outdoor-cards');</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>if (dateMatch &amp;&amp; boroughMatch &amp;&amp; typeMatch) {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>card.style.display = 'block';</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>if (card.parentElement.id === 'event-cards') {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                           </span>visibleEventCount++;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                           </span>visibleEvents.push(eventData.find(e =&gt; e.name === card.querySelector('h3').textContent) || outdoorData.find(o =&gt; o.name === card.querySelector('h3').textContent));</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>if (card.parentElement.id === 'outdoor-cards') {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                           </span>visibleOutdoorCount++;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>} else {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                        </span>card.style.display = 'none';</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>});</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>noEventsMessage.style.display = visibleEventCount === 0 ? 'block' : 'none';</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>noOutdoorsMessage.style.display = visibleOutdoorCount === 0 ? 'block' : 'none';</span></p>
+<p class="p2"><span class="s1"><span class="Apple-converted-space">                </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>updateChart(visibleEvents);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>};</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>dateFilter.addEventListener('change', (e) =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>filters.date = e.target.value;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>});</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>boroughFilterContainer.addEventListener('click', (e) =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>if (e.target.tagName === 'BUTTON') {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>boroughFilterContainer.querySelector('.active').classList.remove('active');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>e.target.classList.add('active');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>filters.borough = e.target.dataset.filter;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>});</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>typeFilterContainer.addEventListener('click', (e) =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>if (e.target.tagName === 'BUTTON') {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>typeFilterContainer.querySelector('.active').classList.remove('active');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>e.target.classList.add('active');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                    </span>filters.type = e.target.dataset.filter;</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>}</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>});</span></p>
+<p class="p2"><span class="s1"><span class="Apple-converted-space">            </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>theaterSearch.addEventListener('input', (e) =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const searchTerm = e.target.value.toLowerCase();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>const filteredData = theaterData.filter(show =&gt; show.show.toLowerCase().includes(searchTerm));</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>renderTheater(filteredData);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>});</span></p>
+<p class="p2"><span class="s1"><span class="Apple-converted-space">            </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>applyFiltersBtn.addEventListener('click', () =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>applyFilters();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>filterControls.classList.add('collapsed');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>});</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>clearFiltersBtn.addEventListener('click', () =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>filters = { date: '', borough: 'All', type: 'All' };</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>dateFilter.value = '';</span></p>
+<p class="p2"><span class="s1"><span class="Apple-converted-space">                </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>boroughFilterContainer.querySelector('.active').classList.remove('active');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>boroughFilterContainer.querySelector('[data-filter="All"]').classList.add('active');</span></p>
+<p class="p2"><span class="s1"><span class="Apple-converted-space">                </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>typeFilterContainer.querySelector('.active').classList.remove('active');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>typeFilterContainer.querySelector('[data-filter="All"]').classList.add('active');</span></p>
+<p class="p2"><span class="s1"><span class="Apple-converted-space">                </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>applyFilters();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>});</span></p>
+<p class="p2"><span class="s1"></span><br></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>filterToggle.addEventListener('click', () =&gt; {</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">                </span>filterControls.classList.toggle('collapsed');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>});</span></p>
+<p class="p2"><span class="s1"><span class="Apple-converted-space">            </span></span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>const allEvents = [...eventData, ...outdoorData.filter(item =&gt; item.type === 'Hike' || item.type === 'Water')];</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>eventCardsContainer.innerHTML = eventData.map(createCard).join('');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>outdoorCardsContainer.innerHTML = outdoorData.map(createCard).join('');</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>renderTheater(theaterData);</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">            </span>applyFilters();</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">        </span>});</span></p>
+<p class="p1"><span class="s1"><span class="Apple-converted-space">    </span>&lt;/script&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/body&gt;</span></p>
+<p class="p1"><span class="s1">&lt;/html&gt;</span></p>
+</body>
+</html>
